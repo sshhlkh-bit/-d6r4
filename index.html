@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Опитування | Дмитро Будяк</title>
+<style>
+  :root {
+    --bg-part1: #F2F1E8;
+    --card-bg: #FFFFFF;
+    --accent-olive: #716F4F;
+    --text-main: #333333;
+    --border-color: #E0E5EC;
+  }
+
+  body {
+    font-family: -apple-system, system-ui, sans-serif;
+    background-color: var(--bg-part1);
+    margin: 0; padding: 20px;
+    display: flex; justify-content: center; align-items: center;
+    min-height: 100vh; box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .watermark {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg width='250' height='250' xmlns='http://www.w3.org/2000/svg'%3E%3Ctext x='50%25' y='50%25' font-size='18' font-family='Arial' font-weight='800' fill='%23716F4F' fill-opacity='0.04' text-anchor='middle' transform='rotate(-35 125 125)'%3E@dmytro_budiak%3C/text%3E%3C/svg%3E");
+  }
+
+  .tg-notif {
+    position: fixed; top: -150px; left: 50%; transform: translateX(-50%);
+    background: #FFF; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    display: flex; padding: 12px; width: 92%; max-width: 400px;
+    z-index: 2000; transition: top 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.2); align-items: center; gap: 12px;
+  }
+  .tg-notif.active { top: 20px; }
+  .tg-avatar { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; background: #eee; }
+  .tg-user { font-weight: 700; font-size: 14px; display: block; margin-bottom: 2px; color: var(--text-main); }
+  .tg-msg { font-size: 13px; color: #444; line-height: 1.3; }
+
+  .container {
+    background: var(--card-bg); max-width: 450px; width: 100%;
+    border-radius: 24px; padding: 30px; box-shadow: 0 15px 40px rgba(0,0,0,0.05);
+    position: relative; z-index: 10;
+  }
+
+  input[type="text"], input[type="tel"] {
+    width: 100%; padding: 16px; margin-bottom: 15px;
+    border: 1px solid #DDD; border-radius: 12px; font-size: 16px;
+    box-sizing: border-box; outline: none; background: #F9F9F9;
+    color: var(--text-main); transition: border-color 0.2s;
+  }
+  input[type="text"]:focus, input[type="tel"]:focus {
+    border-color: var(--accent-olive);
+    background: #FFF;
+  }
+
+  .btn {
+    background: var(--accent-olive); color: #FFF; border: none;
+    padding: 18px; border-radius: 12px; font-size: 16px;
+    font-weight: 600; width: 100%; cursor: pointer; transition: opacity 0.2s;
+  }
+  .btn:active { opacity: 0.8; }
+
+  .progress-bar { height: 4px; background: #EEE; border-radius: 2px; margin-bottom: 25px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent-olive); width: 0%; transition: 0.3s; }
+  
+  .q-text { font-size: 18px; font-weight: 500; text-align: left; margin-bottom: 15px; line-height: 1.4; color: #333; }
+  
+  .prompt-prefix { font-weight: 600; color: var(--accent-olive); margin-right: 5px; }
+
+  .final-box { text-align: left; }
+</style>
+</head>
+<body>
+
+<div class="watermark"></div>
+
+<div class="tg-notif" id="tgNotif">
+  <img src="https://mentalzon.s3.amazonaws.com/photo/8f29c1b0-afd9-4aac-996c-7b2fd41cb358.jpg?1776759364224" class="tg-avatar" alt="Avatar">
+  <div class="tg-info">
+    <span class="tg-user">Дмитро Будяк</span>
+    <div class="tg-msg" id="tgMsg"></div>
+  </div>
+</div>
+
+<div class="container" id="mainCard">
+  <div id="step-reg">
+    <h2 style="text-align:center; font-size:22px; margin-bottom:25px; color:#333;">Вхід до опитування</h2>
+    <input type="text" id="uName" placeholder="Ваше ім'я" autocomplete="off">
+    <input type="tel" id="uPhone" placeholder="Номер телефону" autocomplete="off">
+    <button class="btn" onclick="startTest()">Розпочати</button>
+  </div>
+
+  <div id="step-test" style="display: none;">
+    <div class="progress-bar"><div class="progress-fill" id="pFill"></div></div>
+    <div id="qArea"></div>
+  </div>
+
+  <div id="step-final" style="display: none;">
+    <div class="final-box">
+      <div style="display:flex; gap:12px; align-items:center; margin-bottom:15px;">
+        <img src="https://mentalzon.s3.amazonaws.com/photo/8f29c1b0-afd9-4aac-996c-7b2fd41cb358.jpg?1776759364224" style="width:45px; height:45px; border-radius:50%;" alt="Avatar">
+        <span style="font-weight:700; color:#333;">Дмитро Будяк</span>
+      </div>
+      <p style="font-size:16px; color:#444; line-height:1.5;">
+        Дякую за вашу щирість, <span id="resName" style="font-weight:bold;"></span>!<br><br>
+        Опитування завершено. Ваші відповіді успішно зафіксовані. Я детально проаналізую ваш профіль та зв'яжуся з вами для обговорення результатів. До зустрічі! 🤝
+      </p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ВСТАВ СЮДИ НОВЕ ПОСИЛАННЯ З GOOGLE SCRIPT ДЛЯ ЦЬОГО ТЕСТУ
+const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyx0LN2fV0j8YSpqWzg6SDudYaFZLB7gXGEIBMQ4SaVSBFJ1bMaT-mmkRN9lCXV6mExaQ/exec";
+
+// 60 незакінчених речень (Сакс-Леві)
+const questions = [
+  "Думаю, що мій батько рідко...",
+  "Коли всі шанси проти мене...",
+  "Я завжди хотів (хотіла)...",
+  "Якби я керував (керувала) людьми...",
+  "Майбутнє здається мені...",
+  "Люди, над якими я стою...",
+  "Знаю, що смішно, але боюсь...",
+  "Думаю, що справжній друг...",
+  "Коли я був (була) дитиною...",
+  "Мій ідеал жінки (чоловіка)...",
+  "Коли я бачу жінку разом із чоловіком...",
+  "Порівняно з більшістю інших сімей, моя сім’я...",
+  "На роботі я найкраще спілкуюся з...",
+  "Моя мати...",
+  "Зроблю все, щоб забути...",
+  "Якби мій батько тільки захотів...",
+  "Вважаю, що я достатньо здатний (здатна), щоб...",
+  "Я міг (могла) би бути дуже щасливим(ою), якби...",
+  "Якщо хтось працює під моїм керівництвом...",
+  "Сподіваюся на...",
+  "У школі мої вчителі...",
+  "Більшість моїх знайомих не знають, що я боюсь...",
+  "Не люблю людей, які...",
+  "Коли я згадую про те, що було...",
+  "Вважаю, що більшість юнаків та дівчат...",
+  "Подружнє життя здається мені...",
+  "Моя сім'я поводиться зі мною, як...",
+  "Люди, з якими я працюю...",
+  "Моя мати і я...",
+  "Моєю найбільшою помилкою було...",
+  "Я хотів (хотіла) би, щоб мій батько...",
+  "Моєю найбільшою слабкістю є...",
+  "Моїм прихованим прагненням у житті...",
+  "Мої підлеглі...",
+  "Настане день, коли...",
+  "Коли до мене наближається мій керівник...",
+  "Хотілося б мені перестати боятися...",
+  "Найбільше я люблю людей, які...",
+  "Якби я знову став (стала) молодим(ою)...",
+  "Вважаю, що більшість жінок (чоловіків)...",
+  "Якби я мав (мала) нормальне статеве життя...",
+  "Більшість відомих мені сімей...",
+  "Мені подобається працювати з людьми, які...",
+  "Вважаю, що більшість матерів...",
+  "Коли я був (була) молодшим(ою), то відчував(ла) провину, якщо...",
+  "Думаю, що мій батько...",
+  "Коли мені починає не щастити...",
+  "Коли я даю іншим доручення...",
+  "Чого я найбільше хочу від життя...",
+  "Коли я буду старим (старою)...",
+  "Люди, чия професія вимагає від них керування іншими...",
+  "Мої побоювання не раз примушували мене...",
+  "Коли мене немає, мої друзі...",
+  "Мій найяскравіший спогад дитинства...",
+  "Мені вкрай не подобаються люди протилежної статі, які...",
+  "Моє ставлення до шлюбу...",
+  "Коли я був (була) дитиною, моя сім'я...",
+  "Люди, які працюють зі мною...",
+  "Я люблю свою матір, але...",
+  "Найгірше, що мені довелося зробити..."
+];
+
+let cur = 0;
+let uName = "", uPhone = "";
+let rawAnswers = {};
+
+function showN(txt) {
+  const n = document.getElementById('tgNotif');
+  document.getElementById('tgMsg').innerHTML = txt;
+  n.classList.add('active');
+  setTimeout(() => n.classList.remove('active'), 12000);
+}
+
+function startTest() {
+  const n = document.getElementById('uName').value.trim();
+  const p = document.getElementById('uPhone').value.trim();
+  if(n.length < 2) {
+    alert("Будь ласка, вкажіть ваше ім'я");
+    return;
+  }
+  
+  uName = n.charAt(0).toUpperCase() + n.slice(1); 
+  uPhone = p;
+  
+  document.getElementById('step-reg').style.display = 'none';
+  document.getElementById('step-test').style.display = 'block';
+  
+  showN(`Привіт, ${uName}! 👋<br>Допишіть ці речення якомога швидше. Пишіть <b>перше, що спадає вам на думку</b>.`);
+  render();
+}
+
+function render() {
+  if(cur >= questions.length) return finish();
+
+  document.getElementById('pFill').style.width = (cur / questions.length * 100) + "%";
+
+  const promptText = questions[cur];
+  
+  let h = `
+    <div class="q-text"><span class="prompt-prefix">${cur + 1}.</span> ${promptText}</div>
+    <input type="text" id="completionInput" placeholder="Допишіть речення..." autocomplete="off">
+    <button class="btn" onclick="next()">Далі</button>
+  `;
+
+  document.getElementById('qArea').innerHTML = h;
+  
+  // Автоматично ставимо курсор у поле вводу
+  const inputEl = document.getElementById('completionInput');
+  inputEl.focus();
+  
+  // Додаємо можливість перемикати питання клавішею Enter
+  inputEl.addEventListener("keypress", function(event) {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      next();
+    }
+  });
+}
+
+function next() {
+  const inputEl = document.getElementById('completionInput');
+  const userText = inputEl.value.trim();
+  
+  if (userText.length < 1) {
+    alert("Будь ласка, допишіть речення або поставте хоча б один символ.");
+    return;
+  }
+  
+  const promptText = questions[cur];
+  
+  // Зберігаємо оригінальний початок речення і відповідь користувача
+  rawAnswers[`${cur + 1}. ${promptText}`] = userText;
+  
+  cur++; 
+  render();
+}
+
+function finish() {
+  document.getElementById('step-test').style.display = 'none';
+  document.getElementById('step-final').style.display = 'block';
+  document.getElementById('resName').innerText = uName;
+
+  const dataToSend = {
+    name: uName,
+    phone: uPhone,
+    answers: JSON.stringify(rawAnswers)
+  };
+
+  if(WEBHOOK_URL.includes("script.google.com")) {
+    fetch(WEBHOOK_URL, { 
+      method: "POST", 
+      mode: "no-cors", 
+      body: JSON.stringify(dataToSend) 
+    }).catch(err => console.log("Помилка відправки", err));
+  }
+}
+</script>
+</body>
+</html>
